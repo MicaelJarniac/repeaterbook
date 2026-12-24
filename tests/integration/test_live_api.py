@@ -83,7 +83,7 @@ async def test_live_export_rejects_unapproved_user_agent(
         app_contact="unapproved@example.com",
         working_dir=Path(tmp_path),
     )
-    url = URL("https://repeaterbook.com/api/export.php") % {
+    url = URL("https://www.repeaterbook.com/api/export.php") % {
         "state_id": _SMALL_NA_STATE_ID,
         "country": "United States",
     }
@@ -96,7 +96,7 @@ async def test_live_export_rejects_unapproved_user_agent(
 @pytest.mark.anyio
 async def test_live_export_north_america_parses(live_api: RepeaterBookAPI) -> None:
     """A small North-America export authenticates, downloads, and parses."""
-    url = URL("https://repeaterbook.com/api/export.php") % {
+    url = URL("https://www.repeaterbook.com/api/export.php") % {
         "state_id": _SMALL_NA_STATE_ID,
         "country": "United States",
     }
@@ -132,7 +132,7 @@ async def test_live_emergency_fields_are_strictly_yes_or_no(
     ever sends a free-form value, every row carrying it decodes to None and
     this fails, rather than the value silently vanishing.
     """
-    url = URL("https://repeaterbook.com/api/export.php") % {
+    url = URL("https://www.repeaterbook.com/api/export.php") % {
         "state_id": _SMALL_NA_STATE_ID,
         "country": "United States",
     }
@@ -183,7 +183,7 @@ async def test_live_auth_accepts_different_app_version(
         app_version="0.0.0-version-probe",
         working_dir=Path(tmp_path),
     )
-    url = URL("https://repeaterbook.com/api/export.php") % {
+    url = URL("https://www.repeaterbook.com/api/export.php") % {
         "state_id": _SMALL_NA_STATE_ID,
         "country": "United States",
     }

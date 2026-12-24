@@ -188,15 +188,25 @@ async def _download_to_cache(
     """Stream `url` into `temp_file`, then atomically rename it to `cache_file`.
 
     Raises:
-        RepeaterBookAPIError: If the response is an HTTP error.
+        RepeaterBookAPIError: If the response is an HTTP error or a redirect.
         RepeaterBookCacheError: If the entry cannot be written or committed.
     """
     async with (
         aiohttp.ClientSession(
             headers=cast("dict[str, str] | None", headers)
         ) as session,
-        session.get(url) as response,
+        # Never follow redirects: aiohttp would resend X-RB-App-Token, a custom
+        # header, to whatever host `Location` names.
+        session.get(url, allow_redirects=False) as response,
     ):
+        if HTTPStatus.MULTIPLE_CHOICES <= response.status < HTTPStatus.BAD_REQUEST:
+            location = response.headers.get("Location")
+            msg = f"Unexpected redirect to {location}; request stopped"
+            raise RepeaterBookAPIError(
+                msg,
+                status_code=response.status,
+                url=str(url),
+            )
         if response.status >= HTTPStatus.BAD_REQUEST:
             body_text = await response.text()
             raise _error_for(response.status, body_text, url, response.headers)
@@ -246,7 +256,11 @@ async def fetch_json(
     `RepeaterBookCacheError` -- returning data the caller believes was cached
     would silently refetch on every subsequent call.
 
+    Redirects are never followed, so credentials in `headers` only ever reach the
+    host in `url`.
+
     Raises:
+        RepeaterBookAPIError: If the response is an HTTP error or a redirect.
         RepeaterBookCacheError: If the cache entry cannot be written or read back.
     """
     # Create a unique filename for caching based on the URL hash.
@@ -511,7 +525,8 @@ class RepeaterBookAPI:
     works without further configuration.
 
     Attributes:
-        base_url: The RepeaterBook API base URL.
+        base_url: The RepeaterBook API base URL. Must be the canonical `www`
+            host: the bare domain redirects, and redirects are not followed.
         app_name: Application name for User-Agent header. Leave at the default
             unless you registered your own application with RepeaterBook.
         app_version: Application version for User-Agent header. Leave at the
@@ -532,7 +547,7 @@ class RepeaterBookAPI:
             when response may have been trimmed. Defaults to 3500.
     """
 
-    base_url: URL = attrs.Factory(lambda: URL("https://repeaterbook.com"))
+    base_url: URL = attrs.Factory(lambda: URL("https://www.repeaterbook.com"))
     app_name: str = "RepeaterBook Python Client"
     # Hard-coded rather than the package __version__: RepeaterBook approves API
     # tokens against a specific User-Agent (including the version), so deriving

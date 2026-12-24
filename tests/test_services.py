@@ -405,20 +405,20 @@ class TestRepeaterBookAPIUrls:
     def test_url_api(self) -> None:
         """url_api should return correct API base URL."""
         api = RepeaterBookAPI()
-        assert api.url_api == URL("https://repeaterbook.com/api")
+        assert api.url_api == URL("https://www.repeaterbook.com/api")
 
     def test_url_export_north_america(self) -> None:
         """url_export_north_america should return correct URL."""
         api = RepeaterBookAPI()
         assert api.url_export_north_america == URL(
-            "https://repeaterbook.com/api/export.php"
+            "https://www.repeaterbook.com/api/export.php"
         )
 
     def test_url_export_rest_of_world(self) -> None:
         """url_export_rest_of_world should return correct URL."""
         api = RepeaterBookAPI()
         assert api.url_export_rest_of_world == URL(
-            "https://repeaterbook.com/api/exportROW.php"
+            "https://www.repeaterbook.com/api/exportROW.php"
         )
 
     def test_urls_export_empty_query(self) -> None:
@@ -508,7 +508,8 @@ class TestRepeaterBookAPIUrls:
         query = ExportQuery(emergency_services=frozenset({emergency}))
         urls = api.urls_export(query)
         assert urls == {
-            URL("https://repeaterbook.com/api/export.php") % {"emcomm": emergency.name}
+            URL("https://www.repeaterbook.com/api/export.php")
+            % {"emcomm": emergency.name}
         }
 
     @pytest.mark.parametrize("service_type", list(ServiceType))
@@ -520,7 +521,7 @@ class TestRepeaterBookAPIUrls:
         query = ExportQuery(service_types=frozenset({service_type}))
         urls = api.urls_export(query)
         assert urls == {
-            URL("https://repeaterbook.com/api/export.php")
+            URL("https://www.repeaterbook.com/api/export.php")
             % {"stype": service_type.name}
         }
 
@@ -537,8 +538,8 @@ class TestRepeaterBookAPIUrls:
         )
         urls = api.urls_export(query)
         assert urls == {
-            URL("https://repeaterbook.com/api/export.php") % {"emcomm": "ARES"},
-            URL("https://repeaterbook.com/api/exportROW.php")
+            URL("https://www.repeaterbook.com/api/export.php") % {"emcomm": "ARES"},
+            URL("https://www.repeaterbook.com/api/exportROW.php")
             % {"region": "South America"},
         }
 
@@ -831,6 +832,46 @@ class TestRepeaterBookAPIAuth:
 
         assert captured["X-RB-App-Token"] == "rbuapp_test"
         assert captured["Authorization"] is None
+
+    @pytest.mark.parametrize("status", [300, 301, 302, 303, 304, 307, 308])
+    @pytest.mark.anyio
+    async def test_redirect_stops_without_forwarding_token(
+        self,
+        status: int,
+        tmp_path: StdPath,
+        local_server: Any,  # noqa: ANN401
+    ) -> None:
+        """Every 3xx raises, with nothing cached and no second request sent."""
+        redirected: list[str | None] = []
+        requests: list[str | None] = []
+
+        async def target(request: web.Request) -> web.Response:
+            redirected.append(request.headers.get("X-RB-App-Token"))
+            return web.json_response({"count": 0, "results": []})
+
+        async with local_server(target) as target_url:
+
+            async def handler(request: web.Request) -> web.Response:
+                requests.append(request.headers.get("X-RB-App-Token"))
+                return web.Response(
+                    status=status, headers={"Location": str(target_url)}
+                )
+
+            async with local_server(handler) as url:
+                api = RepeaterBookAPI(
+                    app_token="rbuapp_test", working_dir=Path(tmp_path)
+                )
+                with pytest.raises(
+                    RepeaterBookAPIError, match="Unexpected redirect"
+                ) as exc:
+                    await api.export_json(url)
+
+        assert exc.value.status_code == status
+        assert str(target_url) in str(exc.value)
+        assert "rbuapp_test" not in str(exc.value)
+        assert requests == ["rbuapp_test"]
+        assert redirected == []
+        assert not list(tmp_path.rglob("api_cache_*"))
 
     @pytest.mark.anyio
     async def test_export_json_raises_unauthorized_on_401(
