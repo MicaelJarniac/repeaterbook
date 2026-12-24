@@ -133,15 +133,27 @@ and `parse_flag()`'s default is what makes the blank read as `False`.
 The API client is a frozen attrs class holding the base URL, the application
 identity (name, version, contact), an optional token, and cache settings.
 
-**Identity is not yours to change.** RepeaterBook matches an approved
+**Identity and token go together.** RepeaterBook matches an approved
 application's `User-Agent` literally, so the defaults correspond to this
 library's registration — App #114. Overriding any part of it, even the contact
 address, invalidates a token issued against that registration. The version in
 the `User-Agent` is hard-coded rather than read from the package version,
 precisely so ordinary releases don't break approved tokens.
 
+App #114 covers direct use of this client only. A separate application built on
+the library needs its own approval, and passes its `User-Agent` whole through
+`user_agent`. That is one verbatim string rather than three overrides because an
+approved value need not follow this library's `name/version (+contact)` format,
+and overriding only some of the parts would mix the two identities.
+
 The token is held as a `SecretStr` and the attrs field is `repr=False`, so it
 stays out of logs and tracebacks by two independent mechanisms.
+
+**Redirects are never followed.** aiohttp strips `Authorization` when a redirect
+crosses origins, but not custom headers, so following one could hand
+`X-RB-App-Token` to another host. Every 3xx raises `RepeaterBookAPIError` before
+anything is cached. `base_url` is therefore the `www` host: the bare domain
+answers with a redirect.
 
 #### Endpoint routing
 
@@ -359,7 +371,7 @@ library.
 
 ```
 RepeaterBookError
-├── RepeaterBookAPIError            HTTP 4xx/5xx, or a 200 whose body reports an error
+├── RepeaterBookAPIError            HTTP 3xx/4xx/5xx, or a 200 whose body reports an error
 │   ├── RepeaterBookUnauthorizedError   401 — missing/invalid token
 │   ├── RepeaterBookForbiddenError      403 — User-Agent or scope denied
 │   └── RepeaterBookRateLimitError      429 — carries retry_after

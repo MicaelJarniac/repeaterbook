@@ -6,9 +6,18 @@ This comprehensive guide covers all the features and capabilities of the **Repea
 
 As of RepeaterBook's [2026-03-03 API policy](https://www.repeaterbook.com/wiki/doku.php?id=api), the export endpoints require an approved per-user API token (an `rbuapp_...` token), sent via the `X-RB-App-Token` header.
 
+Which token you need depends on what you're doing:
+
+| You are… | Approval | Token | `User-Agent` |
+|---|---|---|---|
+| **Using this client directly** — your own scripts, notebooks, or the bundled MCP server | Already approved as App #114 | [Your own, for App #114](#getting-a-token) | Library default |
+| **Building a separate application** that depends on this library | [Request your own](https://www.repeaterbook.com/api/token_request.php) | [Issued for your app](#building-a-separate-application) | Your app's approved value |
+
+App #114's approval does not carry over to independently developed applications, even though they are welcome to use this library as a dependency.
+
 ### Getting a token
 
-**You do not need to register an application.** This library is already registered with RepeaterBook, so all you need is a free RepeaterBook account and a token issued against that existing registration:
+To use this client directly, you need a free RepeaterBook account and a token issued for the client's existing approval:
 
 | Field | Value |
 |---|---|
@@ -20,7 +29,7 @@ As of RepeaterBook's [2026-03-03 API policy](https://www.repeaterbook.com/wiki/d
 3. Find **RepeaterBook Python Client** (**App #114**) in the application list.
 4. Generate a token for it. You'll get a string starting with `rbuapp_`.
 
-The token is yours personally — it is tied to your account, not to the application — so keep it out of source control. The usual approach is an environment variable:
+The token is yours personally and only valid for App #114, so keep it out of source control. The usual approach is an environment variable:
 
 ```bash
 export REPEATERBOOK="rbuapp_your_token_here"
@@ -51,18 +60,26 @@ RepeaterBook Python Client/0.6.0 (+micael@jarniac.dev)
 
 That string is what RepeaterBook approved for App #114, and the API matches it literally. Changing any of the three — including setting `app_contact` to your own address — makes the request no longer match the registered application and returns `403 ua_mismatch`, even with a valid token. The defaults are correct for the token you generated above; don't override them.
 
-### Using your own registered application
+### Building a separate application
 
-Override the identity only if you registered a *separate* application with RepeaterBook and hold a token for it. In that case all three values must match your registration byte for byte:
+If you're developing your own application on top of this library, don't use App #114, and don't direct your users to it:
+
+1. [Request approval for your application](https://www.repeaterbook.com/api/token_request.php). The form asks for the `User-Agent` it will send.
+2. Once it's approved, get a token issued for *your* application. If it's approved as a distributed app, each of your users generates their own on [API Applications](https://www.repeaterbook.com/user/api_apps.php), selecting your app.
+3. Pass the exact approved `User-Agent` and the matching token together:
 
 ```python
+import os
+
+from repeaterbook.services import RepeaterBookAPI
+
 api = RepeaterBookAPI(
-    app_token=os.environ["REPEATERBOOK"],
-    app_name="my-app",
-    app_version="1.0.0",
-    app_contact="you@example.org",
+    user_agent="MyApp/2.1 (https://example.org; ops@example.org)",
+    app_token=os.environ["MYAPP_REPEATERBOOK_TOKEN"],
 )
 ```
+
+`user_agent` is sent verbatim and replaces the default entirely, so nothing from App #114's identity is mixed in. A blank value raises `ValueError` rather than falling back to the default, and the library never supplies a token of its own.
 
 ### Authentication errors
 
@@ -70,7 +87,8 @@ api = RepeaterBookAPI(
 |---|---|---|
 | `401 auth_missing` | No token sent | Pass `app_token` |
 | `401 auth_invalid` | Token wrong, revoked, or expired | Regenerate it on [API Applications](https://www.repeaterbook.com/user/api_apps.php) |
-| `403 ua_mismatch` | `User-Agent` doesn't match the application the token was issued for | Drop your `app_name`/`app_version`/`app_contact` overrides and use the defaults |
+| `403 ua_mismatch` | `User-Agent` doesn't match the application the token was issued for | App #114 token: drop any `User-Agent` overrides. Your own app's token: set `user_agent` to its exact approved value |
+| `HTTP 3xx: Unexpected redirect` | The host redirected; the client stops rather than forward your token | Use the default `base_url` |
 
 ## API Client
 
@@ -938,7 +956,7 @@ except RepeaterBookError as e:
 | Exception | Description |
 |-----------|-------------|
 | `RepeaterBookError` | Base exception for all library errors |
-| `RepeaterBookAPIError` | Any HTTP 4xx/5xx other than 401/403/429, or a 200 response whose body reports an error |
+| `RepeaterBookAPIError` | Any HTTP 3xx (redirects are never followed), any 4xx/5xx other than 401/403/429, or a 200 response whose body reports an error |
 | `RepeaterBookUnauthorizedError` | HTTP 401 — missing or invalid app token |
 | `RepeaterBookForbiddenError` | HTTP 403 — User-Agent or authorization denied |
 | `RepeaterBookRateLimitError` | HTTP 429 — rate limited; carries `retry_after` |
