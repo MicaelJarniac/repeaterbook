@@ -516,25 +516,33 @@ class RepeaterBookAPI:
 
     Must read https://repeaterbook.com/wiki/doku.php?id=api before using.
 
-    Live exports need a per-user `rbuapp_` token. No application registration
-    is required: this library is registered with RepeaterBook as "RepeaterBook
-    Python Client" (App #114), so log in to your RepeaterBook account, open
-    https://www.repeaterbook.com/user/api_apps.php, find App #114, and
-    generate a token for it. The default app_name/app_version/app_contact are
-    the identity approved for that application, so a token generated this way
-    works without further configuration.
+    Live exports need an approved token, and the User-Agent it was approved with.
+
+    Using this client directly (your own scripts, notebooks, or the bundled MCP
+    server): it is approved as "RepeaterBook Python Client" (App #114). Log in
+    to your RepeaterBook account, open https://www.repeaterbook.com/user/api_apps.php,
+    find App #114, and generate a token for it. The default User-Agent matches.
+
+    Building a separate application on top of this library: App #114's approval
+    does not cover it. Request approval for your application at
+    https://www.repeaterbook.com/api/token_request.php, then pass its exact
+    approved User-Agent as `user_agent` together with a token issued for it as
+    `app_token`. Do not send your users to App #114.
 
     Attributes:
         base_url: The RepeaterBook API base URL. Must be the canonical `www`
             host: the bare domain redirects, and redirects are not followed.
         app_name: Application name for User-Agent header. Leave at the default
-            unless you registered your own application with RepeaterBook.
+            when using App #114.
         app_version: Application version for User-Agent header. Leave at the
-            default unless you registered your own application.
+            default when using App #114.
         app_contact: Contact information for User-Agent header. Leave at the
-            default unless you registered your own application -- the API
-            matches an approved application's User-Agent literally, so setting
-            this to your own address returns 403 ua_mismatch.
+            default when using App #114 -- the API matches an approved
+            application's User-Agent literally, so setting this to your own
+            address returns 403 ua_mismatch.
+        user_agent: Complete User-Agent header, sent verbatim in place of the
+            one built from app_name/app_version/app_contact. Set it to the exact
+            value approved for your own separate application.
         app_token: Optional per-user RepeaterBook API token, sent via the
             X-RB-App-Token header. Live exports require an approved
             rbuapp_ token as of RepeaterBook's 2026-03-03 API policy.
@@ -556,6 +564,13 @@ class RepeaterBookAPI:
     # the User-Agent registered with RepeaterBook.
     app_version: str = "0.6.0"
     app_contact: str = "micael@jarniac.dev"
+    # Blank is rejected rather than treated as unset, which would silently fall
+    # back to App #114's identity.
+    user_agent: str | None = attrs.field(
+        default=None,
+        kw_only=True,
+        validator=attrs.validators.optional(attrs.validators.matches_re(r".*\S.*")),
+    )
     # repr=False and SecretStr are belt and braces: the former keeps the token
     # out of attrs' own repr, the latter out of anything that formats the
     # field value directly.
@@ -635,9 +650,10 @@ class RepeaterBookAPI:
     @property
     def headers(self) -> IdentityHeaders:
         """HTTP headers for API requests."""
-        headers: IdentityHeaders = {
-            "User-Agent": f"{self.app_name}/{self.app_version} (+{self.app_contact})",
-        }
+        user_agent = self.user_agent
+        if user_agent is None:
+            user_agent = f"{self.app_name}/{self.app_version} (+{self.app_contact})"
+        headers: IdentityHeaders = {"User-Agent": user_agent}
         if self.app_token:
             headers["X-RB-App-Token"] = self.app_token.get_secret_value()
         return headers

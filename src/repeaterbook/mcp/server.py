@@ -95,8 +95,16 @@ class RepeaterBookSettings(BaseSettings):
 
     Leave unset: it defaults to the address registered for App #114, and the
     API matches an approved application's User-Agent literally, so any other
-    value returns 403 ua_mismatch. Set it only when running your own separate
-    registered application.
+    value returns 403 ua_mismatch. For a separate approved application, set
+    `user_agent` instead.
+    """
+
+    user_agent: Annotated[str, Field(pattern=r"\S")] | None = None
+    """Complete API User-Agent, sent verbatim. Takes precedence over `app_contact`.
+
+    Leave unset when using App #114. Set it to the exact approved value when
+    this server is part of your own separate approved application, together
+    with a token issued for that application.
     """
 
     app_token: SecretStr
@@ -107,9 +115,11 @@ class RepeaterBookSettings(BaseSettings):
     with ``401 auth_missing``. Demanding it up front turns that into a
     startup error rather than a failure on the first tool call.
 
-    No application registration is needed. Log in to your RepeaterBook
-    account, open https://www.repeaterbook.com/user/api_apps.php, find
-    "RepeaterBook Python Client" (App #114), and generate a token for it.
+    To run this server as is, log in to your RepeaterBook account, open
+    https://www.repeaterbook.com/user/api_apps.php, find "RepeaterBook Python
+    Client" (App #114), and generate a token for it. A separate application
+    needs its own approval, from
+    https://www.repeaterbook.com/api/token_request.php, and its own token.
     """
 
     @field_validator("working_dir")
@@ -148,6 +158,7 @@ def _get_context() -> _Context:
         # Stays a SecretStr end to end: RepeaterBookAPI masks it in its repr
         # and only unwraps it when building the X-RB-App-Token header.
         app_token=settings.app_token,
+        user_agent=settings.user_agent,
         working_dir=working_dir,
     )
     if settings.app_contact is not None:

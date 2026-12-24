@@ -167,6 +167,25 @@ def test_contact_override_reaches_user_agent(mcp_env: McpEnvFactory) -> None:
     assert headers["User-Agent"].endswith("(+ops@example.org)")
 
 
+def test_separate_app_identity_reaches_headers(mcp_env: McpEnvFactory) -> None:
+    """Test a separate app's User-Agent and token are sent verbatim, together."""
+    user_agent = "MyApp/2.1 (https://example.org; ops@example.org)"
+    mcp_env(token="rbuapp_myapp", REPEATERBOOK_USER_AGENT=user_agent)
+
+    headers = server._get_context().api.headers  # noqa: SLF001
+
+    assert headers == {"User-Agent": user_agent, "X-RB-App-Token": "rbuapp_myapp"}
+
+
+@pytest.mark.parametrize("user_agent", ["", "   "])
+def test_blank_user_agent_is_rejected(mcp_env: McpEnvFactory, user_agent: str) -> None:
+    """Test a blank User-Agent errors instead of falling back to App #114."""
+    mcp_env(REPEATERBOOK_USER_AGENT=user_agent)
+
+    with pytest.raises(ValidationError, match="user_agent"):
+        server.RepeaterBookSettings.model_validate({})
+
+
 def test_malformed_contact_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     """Test a non-address contact string is rejected."""
     monkeypatch.setenv("REPEATERBOOK_APP_CONTACT", "not-an-email")

@@ -833,6 +833,45 @@ class TestRepeaterBookAPIAuth:
         assert captured["X-RB-App-Token"] == "rbuapp_test"
         assert captured["Authorization"] is None
 
+    @pytest.mark.anyio
+    async def test_separate_app_sends_its_own_identity(
+        self,
+        tmp_path: StdPath,
+        local_server: Any,  # noqa: ANN401
+    ) -> None:
+        """A separate app's exact User-Agent and token reach the server together.
+
+        Mirrors the "Building a separate application" example in docs/usage.md.
+        """
+        user_agent = "MyApp/2.1 (https://example.org; ops@example.org)"
+        captured: list[tuple[str | None, str | None]] = []
+
+        async def handler(request: web.Request) -> web.Response:
+            captured.append(
+                (
+                    request.headers.get("User-Agent"),
+                    request.headers.get("X-RB-App-Token"),
+                )
+            )
+            return web.json_response({"count": 0, "results": []})
+
+        async with local_server(handler, path="/api/export.php") as url:
+            api = RepeaterBookAPI(
+                base_url=url.origin(),
+                user_agent=user_agent,
+                app_token="rbuapp_myapp",
+                working_dir=Path(tmp_path),
+            )
+            await api.download(ExportQuery(state_ids=frozenset({"44"})))
+
+        assert captured == [(user_agent, "rbuapp_myapp")]
+
+    @pytest.mark.parametrize("user_agent", ["", "   "])
+    def test_blank_user_agent_is_rejected(self, user_agent: str) -> None:
+        """A blank User-Agent errors instead of falling back to App #114."""
+        with pytest.raises(ValueError, match="user_agent"):
+            RepeaterBookAPI(user_agent=user_agent)
+
     @pytest.mark.parametrize("status", [300, 301, 302, 303, 304, 307, 308])
     @pytest.mark.anyio
     async def test_redirect_stops_without_forwarding_token(
