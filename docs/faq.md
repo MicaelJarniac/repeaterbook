@@ -14,7 +14,7 @@ The RepeaterBook Python Client is an unofficial, third-party Python library that
 
 ### Do I need an API key?
 
-Yes. As of RepeaterBook's [2026-03-03 API policy](https://www.repeaterbook.com/wiki/doku.php?id=api), the export endpoints require an approved per-user API token (an `rbuapp_...` token), sent via the `X-RB-App-Token` header.
+Yes. As of RepeaterBook's [2026-03-03 API policy](https://www.repeaterbook.com/wiki/doku.php?id=api), the export endpoints require an approved API token, sent via the `X-RB-App-Token` header. For this client that is a per-user `rbuapp_...` token.
 
 To use this client directly, in your own scripts or notebooks, generate one for **RepeaterBook Python Client** (**App #114**). If you're building a separate app, see [Do I need my own approval?](#do-i-need-my-own-approval-from-repeaterbook) instead.
 
@@ -759,7 +759,7 @@ from repeaterbook.services import RepeaterBookAPI
 
 async def test_api():
     api = RepeaterBookAPI(app_token=os.environ["REPEATERBOOK"])
-    url = "https://www.repeaterbook.com/api/export.php?country=Brazil"
+    url = "https://www.repeaterbook.com/api/exportROW.php?country=Brazil"
     async with aiohttp.ClientSession(headers=dict(api.headers)) as session:
         async with session.get(url, allow_redirects=False) as response:
             print(f"Status: {response.status}")

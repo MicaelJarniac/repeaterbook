@@ -108,16 +108,16 @@ class RepeaterBookSettings(BaseSettings):
     """
 
     app_token: SecretStr
-    """Per-user RepeaterBook API token.
+    """RepeaterBook API token.
 
     Required: as of RepeaterBook's 2026-03-03 API policy every export needs
-    an approved ``rbuapp_`` token, and an unauthenticated request is refused
+    an approved token, and an unauthenticated request is refused
     with ``401 auth_missing``. Demanding it up front turns that into a
     startup error rather than a failure on the first tool call.
 
     To run this server as is, log in to your RepeaterBook account, open
     https://www.repeaterbook.com/user/api_apps.php, find "RepeaterBook Python
-    Client" (App #114), and generate a token for it. A separate application
+    Client" (App #114), and generate a ``rbuapp_`` token for it. A separate application
     needs its own approval, from
     https://www.repeaterbook.com/api/token_request.php, and its own token.
     """

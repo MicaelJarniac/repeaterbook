@@ -21,7 +21,7 @@ from them:
 - **Rows are uneven.** Fields go missing, booleans arrive as either `"Yes"`/`"No"`
   or `1`/`0`, and an occasional row cannot be modelled at all.
 - **Requests must be authenticated and identified.** Since RepeaterBook's
-  2026-03-03 API policy, every export needs a per-user token *and* a
+  2026-03-03 API policy, every export needs an approved token *and* a
   `User-Agent` matching the application the token was issued for.
 - **It is somebody else's server.** Repeated identical queries are rude and
   slow.

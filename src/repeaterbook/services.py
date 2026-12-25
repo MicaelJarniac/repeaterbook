@@ -543,9 +543,10 @@ class RepeaterBookAPI:
         user_agent: Complete User-Agent header, sent verbatim in place of the
             one built from app_name/app_version/app_contact. Set it to the exact
             value approved for your own separate application.
-        app_token: Optional per-user RepeaterBook API token, sent via the
-            X-RB-App-Token header. Live exports require an approved
-            rbuapp_ token as of RepeaterBook's 2026-03-03 API policy.
+        app_token: Optional RepeaterBook API token, sent via the
+            X-RB-App-Token header. Live exports require an approved token as of
+            RepeaterBook's 2026-03-03 API policy: a per-user rbuapp_ token for
+            App #114, or whichever type was approved for your own application.
             Held as a `SecretStr` so it is masked in reprs and logs; a plain
             `str` is accepted and wrapped.
         working_dir: Directory for cache and database files.

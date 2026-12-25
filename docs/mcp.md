@@ -77,11 +77,11 @@ registered for App #114, so the token works with no further configuration.
 | `REPEATERBOOK_WORKING_DIR` | Where the SQLite DB + cache live. Created if missing; a leading `~` is expanded. | `.` |
 | `REPEATERBOOK_APP_CONTACT` | Contact address in the API `User-Agent`. Leave unset. | the registered address |
 | `REPEATERBOOK_USER_AGENT` | Complete API `User-Agent`, sent verbatim. Only for a separate approved application; takes precedence over `REPEATERBOOK_APP_CONTACT`. | App #114's `User-Agent` |
-| `REPEATERBOOK_APP_TOKEN` | Per-user `rbuapp_` API token. **Required** | — |
+| `REPEATERBOOK_APP_TOKEN` | API token: your own `rbuapp_` token for App #114, or one issued for your separate app. **Required** | — |
 
 `REPEATERBOOK_APP_TOKEN` is required because, as of RepeaterBook's
 [2026-03-03 API policy](https://www.repeaterbook.com/wiki/doku.php?id=api),
-every export needs an approved per-user `rbuapp_` token — an unauthenticated
+every export needs an approved token — an unauthenticated
 request is refused with `401 auth_missing`. It has no default, so the server
 fails at startup rather than on the first tool call.
 

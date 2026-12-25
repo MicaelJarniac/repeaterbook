@@ -4,7 +4,7 @@ This comprehensive guide covers all the features and capabilities of the **Repea
 
 ## Authentication
 
-As of RepeaterBook's [2026-03-03 API policy](https://www.repeaterbook.com/wiki/doku.php?id=api), the export endpoints require an approved per-user API token (an `rbuapp_...` token), sent via the `X-RB-App-Token` header.
+As of RepeaterBook's [2026-03-03 API policy](https://www.repeaterbook.com/wiki/doku.php?id=api), the export endpoints require an approved API token, sent via the `X-RB-App-Token` header. For this client that is a per-user `rbuapp_...` token.
 
 Which token you need depends on what you're doing:
 
@@ -65,7 +65,7 @@ That string is what RepeaterBook approved for App #114, and the API matches it l
 If you're developing your own application on top of this library, don't use App #114, and don't direct your users to it:
 
 1. [Request approval for your application](https://www.repeaterbook.com/api/token_request.php). The form asks for the `User-Agent` it will send.
-2. Once it's approved, get a token issued for *your* application. If it's approved as a distributed app, each of your users generates their own on [API Applications](https://www.repeaterbook.com/user/api_apps.php), selecting your app.
+2. Once it's approved, get a token issued for *your* application. If it's approved as a distributed app, each of your users generates their own `rbuapp_...` token on [API Applications](https://www.repeaterbook.com/user/api_apps.php), selecting your app. If it's approved as a server-side integration, RepeaterBook may issue a shared `app_...` token instead, which must stay on your private server.
 3. Pass the exact approved `User-Agent` and the matching token together:
 
 ```python
