@@ -2,6 +2,59 @@
 
 <!-- version list -->
 
+## v0.14.0 (2026-12-25)
+
+### Bug Fixes
+
+- **services**: Keep the redirect target out of the error message
+  ([`5259e49`](https://github.com/MicaelJarniac/repeaterbook/commit/5259e493d7c58f3d30dc970517aa2804d051964b))
+
+- **services**: Stop on redirects instead of forwarding the app token
+  ([`614e8bd`](https://github.com/MicaelJarniac/repeaterbook/commit/614e8bd65f925a684cb05debcdaf5182af5fa13c))
+
+### Chores
+
+- **deps**: Bump multidict
+  ([`197fdc0`](https://github.com/MicaelJarniac/repeaterbook/commit/197fdc066a82ae3a96b70782f41a9277177c8c52))
+
+- **deps**: Bump the uv group across 1 directory with 2 updates
+  ([`0062179`](https://github.com/MicaelJarniac/repeaterbook/commit/006217978e9511d6d7b8c09c21aac773981f53d4))
+
+- **deps**: Bump the uv group across 1 directory with 2 updates
+  ([`25a3b0a`](https://github.com/MicaelJarniac/repeaterbook/commit/25a3b0ab6601d308ef4269d81aec41f26bee273b))
+
+- **deps**: Bump the uv group across 1 directory with 2 updates
+  ([`7337584`](https://github.com/MicaelJarniac/repeaterbook/commit/73375842b129455db827a0b567e0cb97675926e6))
+
+- **deps**: Bump the uv group across 1 directory with 2 updates
+  ([`f5f7e4a`](https://github.com/MicaelJarniac/repeaterbook/commit/f5f7e4a27c232f3fc2ef3102318a160bd8cb5fae))
+
+- **deps**: Bump the uv group across 1 directory with 4 updates
+  ([`f71fcea`](https://github.com/MicaelJarniac/repeaterbook/commit/f71fceab63952c32285335326ac13b8e8359722e))
+
+- **deps**: Bump the uv group across 1 directory with 5 updates
+  ([`62bdb57`](https://github.com/MicaelJarniac/repeaterbook/commit/62bdb57ed9a77d1212206a7dfae4243a5ae890d2))
+
+- **deps**: Bump virtualenv
+  ([`dc33e87`](https://github.com/MicaelJarniac/repeaterbook/commit/dc33e876edc587a6137c7dd1d406159f5e7e7532))
+
+### Documentation
+
+- Distinguish direct use from building a separate app
+  ([`bb9ae2c`](https://github.com/MicaelJarniac/repeaterbook/commit/bb9ae2c27c5298640940d673bfb68804401472ec))
+
+- Isolate the separate-app example and stop implying one token type
+  ([`6ab6f70`](https://github.com/MicaelJarniac/repeaterbook/commit/6ab6f7047f1c04c5185a865a4c99c2013853bbda))
+
+- Scope App #114 to the personal examples and separate app caches
+  ([`7545d4c`](https://github.com/MicaelJarniac/repeaterbook/commit/7545d4cb5188d466678337b9ce66b4f9a77b956e))
+
+### Features
+
+- Let separate apps send their exact approved User-Agent
+  ([`5b8d6a3`](https://github.com/MicaelJarniac/repeaterbook/commit/5b8d6a35008d7f73558256636b4dcc7c3e7dd91d))
+
+
 ## v0.13.0 (2026-09-10)
 
 ### Features
