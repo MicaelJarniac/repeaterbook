@@ -872,7 +872,7 @@ class TestRepeaterBookAPIAuth:
         with pytest.raises(ValueError, match="user_agent"):
             RepeaterBookAPI(user_agent=user_agent)
 
-    @pytest.mark.parametrize("status", [300, 301, 302, 303, 304, 307, 308])
+    @pytest.mark.parametrize("status", [300, 301, 302, 303, 304, 307, 308, 399])
     @pytest.mark.anyio
     async def test_redirect_stops_without_forwarding_token(
         self,
@@ -893,7 +893,8 @@ class TestRepeaterBookAPIAuth:
             async def handler(request: web.Request) -> web.Response:
                 requests.append(request.headers.get("X-RB-App-Token"))
                 return web.Response(
-                    status=status, headers={"Location": str(target_url)}
+                    status=status,
+                    headers={"Location": str(target_url % {"key": "rbuapp_test"})},
                 )
 
             async with local_server(handler) as url:
@@ -906,7 +907,6 @@ class TestRepeaterBookAPIAuth:
                     await api.export_json(url)
 
         assert exc.value.status_code == status
-        assert str(target_url) in str(exc.value)
         assert "rbuapp_test" not in str(exc.value)
         assert requests == ["rbuapp_test"]
         assert redirected == []

@@ -200,8 +200,8 @@ async def _download_to_cache(
         session.get(url, allow_redirects=False) as response,
     ):
         if HTTPStatus.MULTIPLE_CHOICES <= response.status < HTTPStatus.BAD_REQUEST:
-            location = response.headers.get("Location")
-            msg = f"Unexpected redirect to {location}; request stopped"
+            # `Location` is left out: it is server-controlled and may echo secrets.
+            msg = "Unexpected redirect; request stopped"
             raise RepeaterBookAPIError(
                 msg,
                 status_code=response.status,
