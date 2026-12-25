@@ -34,7 +34,7 @@
       "environmentVariables": [
         {
           "name": "REPEATERBOOK_APP_TOKEN",
-          "description": "Per-user RepeaterBook 'rbuapp_' API token. Required: every export needs an approved token, and the server refuses to start without it. No application registration needed - log in to your RepeaterBook account, open https://www.repeaterbook.com/user/api_apps.php, find 'RepeaterBook Python Client' (App #114), and generate a token for it.",
+          "description": "RepeaterBook API token. Required: every export needs an approved token, and the server refuses to start without it. To run this server as is, log in to your RepeaterBook account, open https://www.repeaterbook.com/user/api_apps.php, find 'RepeaterBook Python Client' (App #114), and generate your own 'rbuapp_' token for it. A separate application needs its own approval (https://www.repeaterbook.com/api/token_request.php) and its own token.",
           "isRequired": true,
           "isSecret": true
         },
@@ -45,7 +45,12 @@
         },
         {
           "name": "REPEATERBOOK_APP_CONTACT",
-          "description": "Contact address used in the API User-Agent. Leave unset: it defaults to the address registered for App #114, and any other value returns 403 ua_mismatch. Set it only if you registered your own separate application with RepeaterBook.",
+          "description": "Contact address used in the API User-Agent. Leave unset: it defaults to the address registered for App #114, and any other value returns 403 ua_mismatch. A separate approved application should set REPEATERBOOK_USER_AGENT instead.",
+          "format": "string"
+        },
+        {
+          "name": "REPEATERBOOK_USER_AGENT",
+          "description": "Complete API User-Agent, sent verbatim. Leave unset when using App #114. Set it to the exact approved value only if this server is part of your own separate approved application, together with a token issued for that application.",
           "format": "string"
         }
       ]

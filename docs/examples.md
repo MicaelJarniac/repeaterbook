@@ -3,14 +3,21 @@
 Real-world examples of using the **RepeaterBook Python Client** for common amateur radio tasks.
 
 !!! note "API token required"
-    As of RepeaterBook's [2026-03-03 API policy](https://repeaterbook.com/wiki/doku.php?id=api), the API requires a per-user `rbuapp_...` token. Generate one against this library's existing registration — **RepeaterBook Python Client** (**App #114**) — on [API Applications](https://www.repeaterbook.com/user/api_apps.php); no application registration of your own is needed. For brevity, the examples below construct `RepeaterBookAPI()` without arguments — in practice, set the `REPEATERBOOK` environment variable and pass your token via `RepeaterBookAPI(app_token=os.environ["REPEATERBOOK"])`. See the [Authentication guide](usage.md#authentication).
+    As of RepeaterBook's [2026-03-03 API policy](https://repeaterbook.com/wiki/doku.php?id=api), the API requires an approved token. To run Examples 2–7 as personal scripts, generate your own `rbuapp_...` token for **RepeaterBook Python Client** (**App #114**) on [API Applications](https://www.repeaterbook.com/user/api_apps.php). Example 1 is a separate application and needs its own approval and token instead. For brevity, Examples 2–7 construct `RepeaterBookAPI()` without arguments — in practice, set the `REPEATERBOOK` environment variable and pass your token via `RepeaterBookAPI(app_token=os.environ["REPEATERBOOK"])`. See the [Authentication guide](usage.md#authentication).
+
+!!! warning "Turning an example into an app?"
+    App #114 covers direct use of this client only. An application you develop from these examples needs [its own approval](https://www.repeaterbook.com/api/token_request.php), and must send [its own User-Agent and token](usage.md#building-a-separate-application).
 
 ## Example 1: Build a Repeater Directory Website
 
 Create a web-based repeater directory with search functionality.
 
+This is a separate application, so it uses its own approved identity rather than App #114. RepeaterBook's [API policy](https://www.repeaterbook.com/wiki/doku.php?id=api) generally doesn't authorize public repeater directories without explicit written permission, so [get approval](https://www.repeaterbook.com/api/token_request.php) before using the API for one, even locally.
+
 ```python
 import asyncio
+import os
+from anyio import Path
 from flask import Flask, jsonify, request
 from repeaterbook import RepeaterBook, Repeater
 from repeaterbook.services import RepeaterBookAPI
@@ -20,11 +27,19 @@ from repeaterbook.utils import LatLon, Radius
 import pycountry
 
 app = Flask(__name__)
-rb = RepeaterBook(database="repeaters.db")
+
+# Keep this app's database and response cache apart from other applications'.
+working_dir = Path("myapp-data")
+os.makedirs(working_dir, exist_ok=True)
+rb = RepeaterBook(working_dir=working_dir, database="repeaters.db")
 
 async def initialize_database():
     """Download and populate database on startup."""
-    api = RepeaterBookAPI()
+    api = RepeaterBookAPI(
+        user_agent=os.environ["MYAPP_REPEATERBOOK_USER_AGENT"],
+        app_token=os.environ["MYAPP_REPEATERBOOK_TOKEN"],
+        working_dir=working_dir,
+    )
 
     # Download data for multiple countries
     countries = [

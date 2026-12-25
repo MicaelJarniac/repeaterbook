@@ -10,9 +10,8 @@ extra. You don't normally install it yourself — point your MCP client at
 isolated environment. See [Register with an MCP client](#register-with-an-mcp-client).
 
 You will need a free RepeaterBook account and an API token — see
-[Get an API token](#get-an-api-token). No application registration is
-required: the token is generated against this project's existing
-**App #114** entry.
+[Get an API token](#get-an-api-token). Running this server as is counts as
+direct use of the approved client, so the token is generated for **App #114**.
 
 To install it anyway — to run it by hand, or to use the subpackage as a
 library:
@@ -44,9 +43,8 @@ directly and installs whatever commands it provides.
 ## Get an API token
 
 The server needs a RepeaterBook API token, and refuses to start without one.
-**You do not need to register an application** — this project is already
-registered with RepeaterBook, and the token you generate is issued against that
-existing registration:
+To run this server as is, generate a token for this project's existing
+approval:
 
 | Field | Value |
 |---|---|
@@ -60,9 +58,17 @@ existing registration:
 4. Generate a token for it — a string starting with `rbuapp_`.
 5. Set it as `REPEATERBOOK_APP_TOKEN` in your MCP client config (below).
 
-The token is tied to your account, not to the application, so treat it as a
+The token is yours personally and only valid for App #114, so treat it as a
 secret and don't share it. The server's default `User-Agent` is the one
 registered for App #114, so the token works with no further configuration.
+
+!!! warning "Building a separate app?"
+    App #114's approval doesn't carry over to an application that bundles or
+    builds on this server. [Request approval for your app](https://www.repeaterbook.com/api/token_request.php),
+    then set `REPEATERBOOK_USER_AGENT` to its exact approved `User-Agent` and
+    `REPEATERBOOK_APP_TOKEN` to a token issued for it. Give it its own
+    `REPEATERBOOK_WORKING_DIR` too, since cached responses are not separated by
+    application.
 
 ## Configuration (environment)
 
@@ -70,19 +76,20 @@ registered for App #114, so the token works with no further configuration.
 |---|---|---|
 | `REPEATERBOOK_WORKING_DIR` | Where the SQLite DB + cache live. Created if missing; a leading `~` is expanded. | `.` |
 | `REPEATERBOOK_APP_CONTACT` | Contact address in the API `User-Agent`. Leave unset. | the registered address |
-| `REPEATERBOOK_APP_TOKEN` | Per-user `rbuapp_` API token. **Required** | — |
+| `REPEATERBOOK_USER_AGENT` | Complete API `User-Agent`, sent verbatim. Only for a separate approved application; takes precedence over `REPEATERBOOK_APP_CONTACT`. | App #114's `User-Agent` |
+| `REPEATERBOOK_APP_TOKEN` | API token: your own `rbuapp_` token for App #114, or one issued for your separate app. **Required** | — |
 
 `REPEATERBOOK_APP_TOKEN` is required because, as of RepeaterBook's
 [2026-03-03 API policy](https://www.repeaterbook.com/wiki/doku.php?id=api),
-every export needs an approved per-user `rbuapp_` token — an unauthenticated
+every export needs an approved token — an unauthenticated
 request is refused with `401 auth_missing`. It has no default, so the server
 fails at startup rather than on the first tool call.
 
 Leave `REPEATERBOOK_APP_CONTACT` unset. It defaults to the address registered
 for App #114, and the API matches an approved application's `User-Agent`
 literally — setting it to your own address returns `403 ua_mismatch`, even with
-a valid token. Override it only if you registered your own separate application
-with RepeaterBook and hold a token for that.
+a valid token. A separate approved application should set
+`REPEATERBOOK_USER_AGENT` instead, which replaces the whole string.
 
 ## Register with an MCP client
 
@@ -134,7 +141,7 @@ where it landed) if the client can't find it.
 |---|---|---|
 | Server exits at startup, `app_token` validation error | `REPEATERBOOK_APP_TOKEN` unset or empty | Set it in the client's `env` block |
 | `401 auth_invalid` | Token wrong, revoked, or expired | Regenerate it on [API Applications](https://www.repeaterbook.com/user/api_apps.php) |
-| `403 ua_mismatch` | `User-Agent` doesn't match the application the token was issued for | Unset `REPEATERBOOK_APP_CONTACT` |
+| `403 ua_mismatch` | `User-Agent` doesn't match the application the token was issued for | App #114 token: unset `REPEATERBOOK_APP_CONTACT` and `REPEATERBOOK_USER_AGENT`. Your own app's token: set `REPEATERBOOK_USER_AGENT` to its exact approved value |
 
 ## Tools
 

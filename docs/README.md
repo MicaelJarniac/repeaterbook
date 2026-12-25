@@ -96,7 +96,9 @@ Welcome to the **RepeaterBook Python Client** documentation!
 
 ## Quick Example
 
-> **You need a RepeaterBook API token.** No application registration required — this library is already registered as **RepeaterBook Python Client** (**App #114**). Log in to [RepeaterBook](https://www.repeaterbook.com/), open [API Applications](https://www.repeaterbook.com/user/api_apps.php), find **App #114**, and generate a token. Then expose it as the `REPEATERBOOK` environment variable (for example `export REPEATERBOOK="rbuapp_..."`). Keep the library's default `User-Agent` — see the [Authentication guide](usage.md#authentication).
+> **You need a RepeaterBook API token.** To use this client directly — your own scripts, notebooks, or the bundled MCP server — generate one for **RepeaterBook Python Client** (**App #114**). Log in to [RepeaterBook](https://www.repeaterbook.com/), open [API Applications](https://www.repeaterbook.com/user/api_apps.php), find **App #114**, and generate a token. Then expose it as the `REPEATERBOOK` environment variable (for example `export REPEATERBOOK="rbuapp_..."`). Keep the library's default `User-Agent` — see the [Authentication guide](usage.md#authentication).
+>
+> **Building a separate app?** You're welcome to depend on this library, but App #114's approval doesn't carry over to your app. [Request your own approval](https://www.repeaterbook.com/api/token_request.php), then [configure your app's User-Agent and token](https://repeaterbook.readthedocs.io/en/latest/usage/#building-a-separate-application). Don't send your users to App #114.
 
 ```python
 import asyncio
@@ -197,8 +199,9 @@ Read RepeaterBook.com's official [API documentation](https://repeaterbook.com/wi
 - **Radio Programming**: Generate codeplugs for DMR and other digital radios
 - **Coverage Analysis**: Create coverage maps and statistics
 - **Network Analysis**: Analyze repeater networks and infrastructure
-- **Mobile Apps**: Build repeater directory applications
 - **Research**: Analyze amateur radio repeater trends and distributions
+
+An application you build for any of these needs [its own RepeaterBook approval](https://www.repeaterbook.com/api/token_request.php), and RepeaterBook's [API policy](https://www.repeaterbook.com/wiki/doku.php?id=api) limits what it approves — public directories and maps in particular.
 
 ## Related Projects
 

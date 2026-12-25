@@ -54,7 +54,7 @@ To install the latest development version:
 
 ### 0. Get an API token
 
-As of RepeaterBook's [2026-03-03 API policy](https://repeaterbook.com/wiki/doku.php?id=api), the API requires a per-user token (an `rbuapp_...` token). You don't have to register an application — this library is already registered as **RepeaterBook Python Client** (**App #114**):
+As of RepeaterBook's [2026-03-03 API policy](https://repeaterbook.com/wiki/doku.php?id=api), the API requires an approved token. To use this client directly, in your own scripts or notebooks, generate your own `rbuapp_...` token for **RepeaterBook Python Client** (**App #114**):
 
 1. Create a free [RepeaterBook](https://www.repeaterbook.com/) account, or log in to an existing one.
 2. Go to [API Applications](https://www.repeaterbook.com/user/api_apps.php).
@@ -66,6 +66,9 @@ export REPEATERBOOK="rbuapp_your_token_here"
 ```
 
 The library's default `User-Agent` is the one registered for App #114, so the token works without any further configuration. See the [Authentication guide](usage.md#authentication) for details — and never share or distribute your token.
+
+!!! warning "Building a separate app?"
+    App #114's approval covers this client, not applications built on top of it. [Request approval for your own app](https://www.repeaterbook.com/api/token_request.php) and [configure its User-Agent and token](usage.md#building-a-separate-application) instead of following the steps above.
 
 ### 1. Download Repeater Data
 

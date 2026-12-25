@@ -155,6 +155,7 @@ def mcp_env(
         monkeypatch.setenv("REPEATERBOOK_WORKING_DIR", str(tmp_path))
         # Unset so an ambient value can't change the User-Agent under test.
         monkeypatch.delenv("REPEATERBOOK_APP_CONTACT", raising=False)
+        monkeypatch.delenv("REPEATERBOOK_USER_AGENT", raising=False)
         if token is None:
             monkeypatch.delenv("REPEATERBOOK_APP_TOKEN", raising=False)
         else:

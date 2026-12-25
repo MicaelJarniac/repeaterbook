@@ -14,9 +14,9 @@ The RepeaterBook Python Client is an unofficial, third-party Python library that
 
 ### Do I need an API key?
 
-Yes. As of RepeaterBook's [2026-03-03 API policy](https://www.repeaterbook.com/wiki/doku.php?id=api), the export endpoints require an approved per-user API token (an `rbuapp_...` token), sent via the `X-RB-App-Token` header.
+Yes. As of RepeaterBook's [2026-03-03 API policy](https://www.repeaterbook.com/wiki/doku.php?id=api), the export endpoints require an approved API token, sent via the `X-RB-App-Token` header. For this client that is a per-user `rbuapp_...` token.
 
-Getting one takes about a minute, and **you do not need to register an application** — this library is already registered as **RepeaterBook Python Client** (**App #114**):
+To use this client directly, in your own scripts or notebooks, generate one for **RepeaterBook Python Client** (**App #114**). If you're building a separate app, see [Do I need my own approval?](#do-i-need-my-own-approval-from-repeaterbook) instead.
 
 1. Create a free [RepeaterBook](https://www.repeaterbook.com/) account, or log in to an existing one.
 2. Go to [API Applications](https://www.repeaterbook.com/user/api_apps.php).
@@ -33,7 +33,7 @@ api = RepeaterBookAPI(app_token=os.environ["REPEATERBOOK"])
 
 The default `User-Agent` already matches App #114, so the token works as-is — don't override `app_name`, `app_version`, or `app_contact`. See the [Authentication guide](usage.md#authentication) for details.
 
-**Never share or distribute a token.** This library is a *distributed* client: each user generates their **own** token against App #114. RepeaterBook's policy prohibits embedding a shared `app_...` token in source code, installers, or public repositories.
+**Never share or distribute a token.** This library is a *distributed* client: each person using it directly generates their **own** token for App #114. RepeaterBook's policy prohibits embedding a shared `app_...` token in source code, installers, or public repositories.
 
 Please also be respectful of their servers by:
 
@@ -419,15 +419,15 @@ worse than no data at all), so it goes.
 |---|---|---|
 | `401 auth_missing` | No token was sent | Pass `app_token=os.environ["REPEATERBOOK"]` |
 | `401 auth_invalid` | Token wrong, revoked, or expired | Regenerate it on [API Applications](https://www.repeaterbook.com/user/api_apps.php) |
-| `403 ua_mismatch` | `User-Agent` doesn't match the application the token was issued for | Remove your `app_name` / `app_version` / `app_contact` overrides |
+| `403 ua_mismatch` | `User-Agent` doesn't match the application the token was issued for | App #114 token: remove any `User-Agent` overrides. Your own app's token: set `user_agent` to its exact approved value |
 
 `ua_mismatch` is the common one. A token generated against **RepeaterBook Python Client** (**App #114**) is only valid alongside that application's registered `User-Agent`, which this library sends by default. Overriding any part of it — even just `app_contact`, to your own address — breaks the match. See the [Authentication guide](usage.md#authentication).
 
-### Do I need to register my own application with RepeaterBook?
+### Do I need my own approval from RepeaterBook?
 
-No. This library ships registered as **RepeaterBook Python Client** (**App #114**); generate a token against it from [API Applications](https://www.repeaterbook.com/user/api_apps.php) and use the library's default `User-Agent`.
+**Using this client directly** — your own scripts, notebooks, or the bundled MCP server: no. It's approved as **RepeaterBook Python Client** (**App #114**); generate a token for it from [API Applications](https://www.repeaterbook.com/user/api_apps.php) and use the library's default `User-Agent`.
 
-Register your own only if you're building a separate product with its own identity. Then override `app_name`, `app_version`, and `app_contact` to match your registration exactly, and use a token issued for it.
+**Building a separate application** on top of this library: yes. App #114's approval doesn't carry over to it, so don't use App #114 tokens in it or ask your users to generate them. [Request approval for your app](https://www.repeaterbook.com/api/token_request.php), then pass its exact `User-Agent` and token as shown in [Building a separate application](usage.md#building-a-separate-application).
 
 ### What's the difference between export.php and exportROW.php?
 
@@ -539,7 +539,7 @@ A repeater can have multiple flags (e.g., dual-mode).
 
 ### Can I use this with Flask/Django/FastAPI?
 
-Yes! See the [Examples](examples.md) page for a Flask integration example.
+Yes! See the [Examples](examples.md) page for a Flask integration example. A web app is a separate application, so it needs [its own RepeaterBook approval](#do-i-need-my-own-approval-from-repeaterbook).
 
 Key considerations:
 
@@ -569,7 +569,7 @@ with open('repeaters.json', 'w') as f:
 
 ### Can I use this in a mobile app?
 
-The library is designed for Python. For mobile apps:
+The library is designed for Python. A mobile app is a separate application, so it needs [its own RepeaterBook approval](#do-i-need-my-own-approval-from-repeaterbook) whichever route you take:
 
 1. **Python backend**: Create a REST API using Flask/FastAPI
 2. **Direct integration**: Use frameworks like Kivy or BeeWare
@@ -641,7 +641,7 @@ The RepeaterBook Python Client uses a hierarchy of custom exceptions:
 | Exception | When Raised |
 |-----------|------------|
 | `RepeaterBookError` | Base exception for all library errors |
-| `RepeaterBookAPIError` | Any HTTP 4xx/5xx other than 401/403/429, or a 200 response whose body reports an error |
+| `RepeaterBookAPIError` | Any HTTP 3xx (redirects are never followed), any 4xx/5xx other than 401/403/429, or a 200 response whose body reports an error |
 | `RepeaterBookUnauthorizedError` | HTTP 401 — missing or invalid app token |
 | `RepeaterBookForbiddenError` | HTTP 403 — User-Agent or authorization denied |
 | `RepeaterBookRateLimitError` | HTTP 429 — rate limited; carries `retry_after` |
@@ -747,7 +747,8 @@ SELECT * FROM repeater LIMIT 5;
 The API rejects unauthenticated requests, so a raw check has to send the same
 identity the library does — both the approved `User-Agent` and the token.
 Reuse `api.headers` rather than hand-rolling them, so the `User-Agent` keeps
-matching the application your token was issued for:
+matching the application your token was issued for. Keep `allow_redirects=False`:
+aiohttp would otherwise forward the token header to wherever a redirect points.
 
 ```python
 import aiohttp
@@ -758,10 +759,13 @@ from repeaterbook.services import RepeaterBookAPI
 
 async def test_api():
     api = RepeaterBookAPI(app_token=os.environ["REPEATERBOOK"])
-    url = "https://repeaterbook.com/api/export.php?country=Brazil"
+    url = "https://www.repeaterbook.com/api/exportROW.php?country=Brazil"
     async with aiohttp.ClientSession(headers=dict(api.headers)) as session:
-        async with session.get(url) as response:
+        async with session.get(url, allow_redirects=False) as response:
             print(f"Status: {response.status}")
+            if 300 <= response.status < 400:
+                print("Unexpected redirect; stopping")
+                return
             data = await response.json()
             # An error payload carries `status`/`message` instead of `results`.
             if "results" not in data:
