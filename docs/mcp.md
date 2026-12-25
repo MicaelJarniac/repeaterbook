@@ -66,7 +66,9 @@ registered for App #114, so the token works with no further configuration.
     App #114's approval doesn't carry over to an application that bundles or
     builds on this server. [Request approval for your app](https://www.repeaterbook.com/api/token_request.php),
     then set `REPEATERBOOK_USER_AGENT` to its exact approved `User-Agent` and
-    `REPEATERBOOK_APP_TOKEN` to a token issued for it.
+    `REPEATERBOOK_APP_TOKEN` to a token issued for it. Give it its own
+    `REPEATERBOOK_WORKING_DIR` too, since cached responses are not separated by
+    application.
 
 ## Configuration (environment)
 

@@ -98,7 +98,7 @@ Welcome to the **RepeaterBook Python Client** documentation!
 
 > **You need a RepeaterBook API token.** To use this client directly — your own scripts, notebooks, or the bundled MCP server — generate one for **RepeaterBook Python Client** (**App #114**). Log in to [RepeaterBook](https://www.repeaterbook.com/), open [API Applications](https://www.repeaterbook.com/user/api_apps.php), find **App #114**, and generate a token. Then expose it as the `REPEATERBOOK` environment variable (for example `export REPEATERBOOK="rbuapp_..."`). Keep the library's default `User-Agent` — see the [Authentication guide](usage.md#authentication).
 >
-> **Building a separate app?** You're welcome to depend on this library, but App #114's approval doesn't carry over to your app. [Request your own approval](https://www.repeaterbook.com/api/token_request.php), then [configure your app's User-Agent and token](usage.md#building-a-separate-application). Don't send your users to App #114.
+> **Building a separate app?** You're welcome to depend on this library, but App #114's approval doesn't carry over to your app. [Request your own approval](https://www.repeaterbook.com/api/token_request.php), then [configure your app's User-Agent and token](https://repeaterbook.readthedocs.io/en/latest/usage/#building-a-separate-application). Don't send your users to App #114.
 
 ```python
 import asyncio

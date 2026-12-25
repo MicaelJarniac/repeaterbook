@@ -71,15 +71,20 @@ If you're developing your own application on top of this library, don't use App 
 ```python
 import os
 
+from anyio import Path
+
 from repeaterbook.services import RepeaterBookAPI
 
 api = RepeaterBookAPI(
     user_agent="MyApp/2.1 (https://example.org; ops@example.org)",
     app_token=os.environ["MYAPP_REPEATERBOOK_TOKEN"],
+    working_dir=Path("myapp-data"),
 )
 ```
 
 `user_agent` is sent verbatim and replaces the default entirely, so nothing from App #114's identity is mixed in. A blank value raises `ValueError` rather than falling back to the default, and the library never supplies a token of its own.
+
+Give each application its own `working_dir`. Cached responses are keyed by URL only, so two applications sharing a directory would read data fetched under each other's approval.
 
 ### Authentication errors
 
