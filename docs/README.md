@@ -1,3 +1,5 @@
+![RepeaterBook — Unofficial Python client and MCP server](https://raw.githubusercontent.com/MicaelJarniac/repeaterbook/5bddcc93a08fc784d6fc2d4000b0b0e49ab0728b/docs/assets/repeaterbook-banner.svg)
+
 <div align="center" markdown="1">
 
   [![Discord][badge-chat]][chat]
@@ -74,7 +76,7 @@
 [code-of-conduct]: CODE_OF_CONDUCT.md
 <!---->
 
-# RepeaterBook Python Client
+# <img src="https://raw.githubusercontent.com/MicaelJarniac/repeaterbook/5bddcc93a08fc784d6fc2d4000b0b0e49ab0728b/docs/assets/repeaterbook-logo.svg" alt="" width="40" height="40" align="absmiddle"> RepeaterBook Python Client
 
 > **Unofficial project.** RepeaterBook Python Client is an independent, community-maintained library and MCP server, and is **not affiliated with, endorsed by, or officially supported by RepeaterBook.com**. "RepeaterBook" is a trademark of its respective owner. For the official website and API, visit <https://repeaterbook.com/>.
 

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-labelledby="title">
+<title id="title">RepeaterBook Python Client — radio tower rising from an open book</title>
+<rect width="320" height="320" rx="68" fill="#0d0935"/><g transform="translate(32 21)"><g id="radio-book">
+<path fill="none" stroke="#26eedb" stroke-width="13" stroke-linecap="round" d="M72 30a75 75 0 0 0 0 100M184 30a75 75 0 0 1 0 100M94 50a45.35 45.35 0 0 0 0 60M162 50a45.35 45.35 0 0 1 0 60"/>
+<g fill="none" stroke="#fafaff" stroke-linejoin="round">
+<path stroke-width="11" d="M95 178L128 80L161 178"/>
+<path stroke-width="7" d="M101 161L144 128M112 128L155 161"/>
+</g>
+<circle cx="128" cy="80" r="17" fill="#ffcf3c"/>
+<path fill="#6876ff" d="M33 144Q91 142 124 182V246Q91 213 33 215Z M16 158H25V224Q81 219 119 254Q75 232 16 236Z"/>
+<path fill="#26eedb" transform="translate(256 0) scale(-1 1)" d="M33 144Q91 142 124 182V246Q91 213 33 215Z M16 158H25V224Q81 219 119 254Q75 232 16 236Z"/>
+</g></g>
+</svg>

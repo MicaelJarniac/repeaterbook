@@ -12,6 +12,8 @@ site_dir: "site"
 
 theme:
   name: material
+  logo: assets/repeaterbook-logo.svg
+  favicon: assets/repeaterbook-logo.svg
   palette:
     # Light mode
     - media: "(prefers-color-scheme: light)"
