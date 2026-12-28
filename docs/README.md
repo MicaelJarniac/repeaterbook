@@ -1,4 +1,4 @@
-![RepeaterBook — Unofficial Python client and MCP server](https://raw.githubusercontent.com/MicaelJarniac/repeaterbook/5bddcc93a08fc784d6fc2d4000b0b0e49ab0728b/docs/assets/repeaterbook-banner.svg)
+![RepeaterBook Python Client — Unofficial Python client and MCP server](https://raw.githubusercontent.com/MicaelJarniac/repeaterbook/09094c738bbce9b5620ec69c88cf8b65aad19913/docs/assets/repeaterbook-banner.svg)
 
 <div align="center" markdown="1">
 
